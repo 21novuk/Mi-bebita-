@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Te amo mi bebita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#05060f;
+    --bg-nebula:#160b2e;
+    --rose:#ff8fc4;
+    --gold:#ffcf5c;
+    --lilac:#b18cff;
+    --cream:#f6efff;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:var(--bg-deep);
+    color:var(--cream);
+    font-family:'Quicksand',sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #galaxy{ position:fixed; inset:0; display:block; z-index:1; }
+  #nebula{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 45% at 22% 28%, rgba(255,90,180,0.35), transparent 60%),
+      radial-gradient(ellipse 55% 50% at 78% 68%, rgba(140,80,255,0.32), transparent 60%),
+      radial-gradient(ellipse 40% 40% at 60% 15%, rgba(255,160,90,0.14), transparent 65%),
+      var(--bg-deep);
+    animation:nebulaShift 22s ease-in-out infinite alternate;
+  }
+  @keyframes nebulaShift{
+    0%{ filter:hue-rotate(0deg) brightness(1); }
+    100%{ filter:hue-rotate(12deg) brightness(1.08); }
+  }
+
+  .glass{
+    background:linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+
+  /* ---------- Password gate ---------- */
+  #gate{
+    position:fixed; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(177,140,255,0.25), transparent 55%),
+      radial-gradient(ellipse at 75% 80%, rgba(255,143,196,0.2), transparent 55%),
+      var(--bg-deep);
+    transition:opacity 1s ease, visibility 1s ease;
+  }
+  #gate.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .gate-card{
+    padding:44px 36px 38px;
+    width:min(90vw, 380px);
+    text-align:center;
+  }
+  .gate-eyebrow{
+    font-size:12px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--lilac); margin-bottom:10px; font-weight:600;
+  }
+  .gate-icon{ font-size:30px; margin-bottom:10px; filter:drop-shadow(0 0 12px rgba(255,143,196,0.7)); }
+  .gate-title{
+    font-family:'Parisienne', cursive;
+    font-size:46px; color:var(--rose); margin:0 0 6px;
+    text-shadow:0 0 24px rgba(255,143,196,0.5);
+  }
+  .gate-sub{ font-size:14px; opacity:.8; margin-bottom:26px; }
+  #gate input{
+    width:100%; padding:13px 16px; border-radius:12px;
+    border:1px solid var(--glass-border); background:rgba(255,255,255,0.07);
+    color:var(--cream); font-size:16px; font-family:'Quicksand',sans-serif;
+    text-align:center; outline:none; margin-bottom:14px;
+  }
+  #gate input::placeholder{ color:rgba(255,255,255,0.4); }
+  #gate input:focus{ border-color:var(--rose); box-shadow:0 0 0 3px rgba(255,143,196,0.18); }
+  #gateBtn{
+    width:100%; padding:13px; border:none; border-radius:12px; cursor:pointer;
+    background:linear-gradient(120deg, var(--rose), var(--lilac));
+    color:#1c0f2b; font-weight:700; font-size:15px; letter-spacing:.02em;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  #gateBtn:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(255,143,196,0.3); }
+  #gateError{ color:var(--rose); font-size:13px; margin-top:12px; min-height:16px; opacity:0; transition:opacity .3s; }
+  #gateError.show{ opacity:1; }
+  .shake{ animation:shake .45s; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); } 20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-8px); } 40%,60%{ transform:translateX(8px); }
+  }
+
+  /* ---------- HUD ---------- */
+  #hud{ position:fixed; inset:0; z-index:10; pointer-events:none; opacity:0; transition:opacity 1.2s ease; }
+  #hud.show{ opacity:1; }
+  .panel{ position:absolute; padding:14px 18px; pointer-events:auto; }
+  #counterPanel{ top:16px; left:50%; transform:translateX(-50%); text-align:center; padding:14px 20px 16px; }
+  #counterPanel .label{ font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--lilac); margin-bottom:10px; }
+  #counterPanel .stats{ display:flex; gap:10px; }
+  #counterPanel .stat{ min-width:52px; }
+  #counterPanel .stat .num{
+    font-size:20px; font-weight:700; color:var(--rose);
+    text-shadow:0 0 14px rgba(255,143,196,0.65);
+    font-family:'Playfair Display',serif;
+  }
+  #counterPanel .stat .unit{ font-size:9px; letter-spacing:.12em; text-transform:uppercase; opacity:.65; margin-top:2px; }
+
+  #progressPanel{ top:16px; right:16px; text-align:left; width:150px; }
+  #progressPanel .label{ font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+  #progressPanel .value{ font-size:14px; font-weight:700; margin-bottom:8px; }
+  #progressBarTrack{ width:100%; height:6px; border-radius:6px; background:rgba(255,255,255,0.12); overflow:hidden; }
+  #progressBarFill{ height:100%; width:0%; border-radius:6px; background:linear-gradient(90deg,var(--gold),var(--rose)); transition:width .5s ease; box-shadow:0 0 10px rgba(255,207,92,0.6); }
+  #hint{
+    position:absolute; bottom:22px; left:50%; transform:translateX(-50%);
+    font-size:12.5px; opacity:.65; padding:10px 18px; pointer-events:none;
+    text-align:center; white-space:nowrap;
+  }
+  #musicToggle{
+    position:absolute; bottom:20px; right:20px; width:50px; height:50px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:20px; pointer-events:auto; user-select:none;
+  }
+  #musicToggle.pulse-hint{ animation:pulseHint 1.4s ease-in-out infinite; }
+  @keyframes pulseHint{
+    0%,100%{ box-shadow:0 0 0 0 rgba(255,143,196,0.55); }
+    50%{ box-shadow:0 0 0 12px rgba(255,143,196,0); }
+  }
+
+  /* ---------- Star modal ---------- */
+  #modalWrap{
+    position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center;
+    background:rgba(5,6,15,0.55); opacity:0; visibility:hidden; transition:opacity .4s ease, visibility .4s ease;
+    padding:20px;
+  }
+  #modalWrap.show{ opacity:1; visibility:visible; }
+  #starModal{
+    width:min(92vw, 420px); padding:34px 30px 28px; text-align:center;
+    transform:scale(.85); transition:transform .4s cubic-bezier(.2,.9,.3,1.3);
+  }
+  #modalWrap.show #starModal{ transform:scale(1); }
+  #starModal .heart-icon{ font-size:32px; margin-bottom:6px; filter:drop-shadow(0 0 14px rgba(255,143,196,0.8)); }
+  #starModal .num{ font-size:11px; letter-spacing:.25em; color:var(--gold); text-transform:uppercase; margin-bottom:10px; }
+  #starModal h2{ font-family:'Playfair Display', serif; font-style:italic; color:var(--rose); font-size:26px; margin:0 0 16px; }
+  #starModal p{ font-size:15px; line-height:1.7; opacity:.92; margin:0 0 22px; }
+  #starModal button{
+    border:none; padding:10px 26px; border-radius:30px; cursor:pointer;
+    background:linear-gradient(120deg,var(--lilac),var(--rose)); color:#1c0f2b;
+    font-weight:700; font-size:13px; letter-spacing:.03em;
+  }
+
+  /* ---------- Secret garden ---------- */
+  #garden{
+    position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% 100%, rgba(255,143,196,0.25), transparent 60%),
+      radial-gradient(ellipse at 20% 0%, rgba(177,140,255,0.22), transparent 55%),
+      var(--bg-nebula);
+    opacity:0; visibility:hidden; transition:opacity 1.4s ease, visibility 1.4s ease;
+    overflow:hidden;
+  }
+  #garden.show{ opacity:1; visibility:visible; }
+  .firefly{
+    position:absolute; width:6px; height:6px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 12px 4px rgba(255,207,92,0.8);
+    animation:floaty 6s ease-in-out infinite;
+    opacity:.85;
+  }
+  .bloom{
+    position:absolute; bottom:-40px; font-size:26px; opacity:0;
+    animation:rise 9s linear infinite;
+  }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0) translateX(0); }
+    50%{ transform:translateY(-24px) translateX(10px); }
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.9; }
+    90%{ opacity:.7; }
+    100%{ transform:translateY(-110vh) rotate(25deg); opacity:0; }
+  }
+  .butterfly{
+    position:absolute; font-size:20px; opacity:0;
+    animation:flutter 14s ease-in-out infinite;
+  }
+  @keyframes flutter{
+    0%{ transform:translate(0,0) rotate(0deg); opacity:0; }
+    8%{ opacity:.9; }
+    25%{ transform:translate(60px,-40px) rotate(10deg); }
+    50%{ transform:translate(-30px,-90px) rotate(-8deg); }
+    75%{ transform:translate(80px,-140px) rotate(6deg); }
+    92%{ opacity:.8; }
+    100%{ transform:translate(-40px,-200px) rotate(-4deg); opacity:0; }
+  }
+  .garden-card{ position:relative; z-index:2; width:min(90vw,440px); padding:44px 34px; text-align:center; }
+  .garden-card .eyebrow{ font-size:11px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+  .garden-card h2{ font-family:'Parisienne', cursive; font-size:38px; color:var(--rose); margin:0 0 16px; }
+  .garden-card p{ font-size:14.5px; line-height:1.75; opacity:.9; margin:0 0 26px; }
+  .garden-card button{
+    border:none; padding:13px 30px; border-radius:30px; cursor:pointer;
+    background:linear-gradient(120deg,var(--gold),var(--rose)); color:#1c0f2b;
+    font-weight:700; font-size:14px;
+  }
+
+  /* ---------- Finale ---------- */
+  #finaleText{
+    position:fixed; z-index:20; top:50%; left:50%; transform:translate(-50%,-50%);
+    text-align:center; pointer-events:none; opacity:0; width:92vw;
+  }
+  #finaleText .pre{ font-family:'Parisienne', cursive; font-size:24px; color:var(--lilac); margin-bottom:6px; display:block; }
+  #finaleText h1{
+    font-family:'Playfair Display', serif; font-weight:600; letter-spacing:.04em;
+    font-size:clamp(28px, 6.2vw, 58px); margin:0; color:var(--rose);
+    text-shadow:0 0 30px rgba(255,143,196,0.55);
+  }
+  #finaleText .sub{ margin-top:18px; font-size:14px; opacity:.85; max-width:520px; margin-inline:auto; line-height:1.7; }
+  #restartBtn{
+    margin-top:26px; pointer-events:auto; border:none; padding:11px 26px; border-radius:30px; cursor:pointer;
+    background:transparent; border:1px solid var(--glass-border); color:var(--cream); font-size:13px;
+  }
+  #heartsFall{ position:fixed; inset:0; z-index:15; pointer-events:none; overflow:hidden; }
+  .fallheart{
+    position:absolute; top:-40px; font-size:18px; opacity:0;
+    animation:fallDown linear infinite;
+  }
+  @keyframes fallDown{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    8%{ opacity:.9; }
+    92%{ opacity:.75; }
+    100%{ transform:translateY(112vh) rotate(35deg); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .firefly, .bloom{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="nebula"></div>
+<canvas id="galaxy"></canvas>
+
+<!-- Password gate -->
+<div id="gate">
+  <div class="gate-card glass">
+    <div class="gate-icon">🔒</div>
+    <div class="gate-eyebrow">Ingresa la contraseña</div>
+    <div class="gate-title">Te amo mi bebita</div>
+    <div class="gate-sub">Solo para ti, mi amor 💕</div>
+    <input id="gateInput" type="text" placeholder="Escribe la contraseña..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="gateBtn">Entrar a Nuestra Galaxia 💫</button>
+    <div id="gateError">Esa no es, inténtalo de nuevo 🥺</div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="counterPanel" class="panel glass">
+    <div class="label">Nuestro tiempo juntos</div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="cDays">0</div><div class="unit">Días</div></div>
+      <div class="stat"><div class="num" id="cHours">0</div><div class="unit">Horas</div></div>
+      <div class="stat"><div class="num" id="cMins">0</div><div class="unit">Min</div></div>
+      <div class="stat"><div class="num" id="cSecs">0</div><div class="unit">Seg</div></div>
+    </div>
+  </div>
+  <div id="progressPanel" class="panel glass">
+    <div class="label">Estrellas descubiertas</div>
+    <div class="value"><span id="progressValue">0</span> / 20 ⭐</div>
+    <div id="progressBarTrack"><div id="progressBarFill"></div></div>
+  </div>
+  <div id="hint" class="glass">Toca las estrellas doradas para descubrir un mensaje ✨</div>
+  <div id="musicToggle" class="glass">🔇</div>
+</div>
+
+<!-- Star message modal -->
+<div id="modalWrap">
+  <div id="starModal" class="glass">
+    <div class="heart-icon">💗</div>
+    <div class="num" id="modalNum">Estrella 1</div>
+    <h2 id="modalTitle">Mi mundo</h2>
+    <p id="modalText">…</p>
+    <button id="modalClose">Cerrar</button>
+  </div>
+</div>
+
+<!-- Secret garden -->
+<div id="garden">
+  <div class="garden-card glass">
+    <div class="eyebrow">Jardín secreto desbloqueado</div>
+    <h2>Encontraste las 20 ⭐</h2>
+    <p>Cada estrella era un pedacito de lo que siento por ti. Ahora, entre luciérnagas y flores, tengo algo más que mostrarte.</p>
+    <button id="gardenBtn">Ver mi corazón</button>
+  </div>
+</div>
+
+<!-- Finale text -->
+<div id="heartsFall"></div>
+<div id="finaleText">
+  <span class="pre">para ti,</span>
+  <h1 id="finaleTitle"></h1>
+  <p class="sub">Desde el 07/07/2025 hasta hoy y hasta siempre. Gracias por dejarme amarte así, entre estrellas.</p>
+  <button id="restartBtn">Volver a empezar</button>
+</div>
+
+<audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ============ DATA: the 20 golden stars ============ */
+  const STAR_DATA = [
+    {t:"Mi mundo", m:"Contigo aprendí lo que verdaderamente es amar, contigo el amor es más bonito, haces que sonría cuando te veo, le das color a mis días, le das luz a mis ojitos, le das paz a mi mente, le das amor a mi corazón y le das esperanza a mi alma de saber que hay alguien que piensa igual que yo, de tener presente una sola persona en su vida, de amar como cisne. 🦢"},
+    {t:"Mi muñequita", m:"Eres una muñequita muy divina, eres esa niña que me cautiva cada día más, esa belleza tuya es de admirar y contemplar, me encantas muchote mi bb 🥰"},
+    {t:"Mi bb", m:"Desde que te vi supe que ibas a ser una parte esencial en mi vida, supe que te iba a amar de forma tierna, cuando miré tu carita, tus luceritos y tus cachetitos supe que tendría mi bb. 🤭"},
+    {t:"Mi princesita", m:"Tu delicadeza y tu forma de ser te hacen ser mi princesita bella y adorada; yo soy tu caballero y protegeré a mi princesa a capa y espada. ⚔️"},
+    {t:"Mi terrón de azúcar", m:"Eres tan dulce que no me puedo resistir ante ti; tu vocecita es tan acaramelada que endulza mis oídos. 😋"},
+    {t:"Mi persona favorita", m:"Lo eres y lo serás por siempre mi bb; eres toda mi vida, eres mi tiempo. ⏱️"},
+    {t:"Mi cielo favorito", m:"Verte a ti es como ver el atardecer y las auroras; con tus luceritos irradias luz."},
+    {t:"Mi mayor suerte", m:"Sin duda eres mi trébol de cuatro hojas; encontrarte ha sido lo mejor que me ha pasado. 🍀"},
+    {t:"Mi gravedad eres tú", m:"Tú me sostienes, tú eres quien no me deja caer. Estoy ante ti, en tus manitas me tienes."},
+    {t:"Tu sonrisa", m:"Tan bonita, tan radiante, tan inocente, bella, hermosa y cautivadora."},
+    {t:"Tus ojitos", m:"La puerta a tu alma; dos luceritos hermosos que me enamoraron desde el primer momento. 😍"},
+    {t:"Tus cachetitos", m:"Me conquistaron desde el primer momento; dan ganas de llenarlos de besitos y cariñitos. 🥰"},
+    {t:"Tu boquita", m:"Me encanta y siempre me regala la sonrisa más bonita. 😋"},
+    {t:"Mi felicidad", m:"Los días son más felices si estás en ellos."},
+    {t:"Mi eternidad", m:"Quiero que seas mi amor en esta vida y en todas las otras, si Dios quiere. 🙏🏼"},
+    {t:"Mi ternura", m:"Me derrites con ella; tu inocencia hace que cada día me gustes más."},
+    {t:"Mi risita de oro", m:"Cuando te ríes me das muchísimos años más de vida; me encanta escucharte. 😌"},
+    {t:"Mi niña", m:"Mi chica ideal, física y emocionalmente; adoro tu corazón grandote. ❤️‍🩹"},
+    {t:"Mi alma y mi corazón", m:"Te amo infinitamente mi bb; quiero llegar a viejitos contigo y contar nuestra historia a hijos y nietos. 🥹"},
+    {t:"Mi galaxia", m:"¿Recuerdas cuando te dije que tendrías una galaxia? Esta es, y deseo regalarte muchas más porque te mereces lo más bonito del universo. 🌷"}
+  ];
+  const START_DATE = new Date("2025-07-07T00:00:00");
+  const PASSWORD = "mi bb";
+
+  /* ============ Password gate ============ */
+  const gate = document.getElementById("gate");
+  const gateInput = document.getElementById("gateInput");
+  const gateBtn = document.getElementById("gateBtn");
+  const gateError = document.getElementById("gateError");
+  const hud = document.getElementById("hud");
+
+  function tryEnter(){
+    const val = gateInput.value.toLowerCase().replace(/[^a-záéíóúñ\s]/gi,'').trim().replace(/\s+/g,' ');
+    if(val === PASSWORD){
+      gate.classList.add("hidden");
+      hud.classList.add("show");
+      startExperience();
+      music.volume = 0.75;
+      music.play().then(()=>{
+        musicOn = true;
+        musicToggle.textContent = "🎵";
+      }).catch(()=>{
+        musicToggle.classList.add("pulse-hint");
+      });
+    } else {
+      gateError.classList.add("show");
+      gate.querySelector(".gate-card").classList.remove("shake");
+      void gate.offsetWidth;
+      gate.querySelector(".gate-card").classList.add("shake");
+    }
+  }
+  gateBtn.addEventListener("click", tryEnter);
+  gateInput.addEventListener("keydown", e=>{ if(e.key==="Enter") tryEnter(); });
+
+  /* ============ Music toggle ============ */
+  const music = document.getElementById("bgMusic");
+  const musicToggle = document.getElementById("musicToggle");
+  let musicOn = false;
+  musicToggle.addEventListener("click", ()=>{
+    musicToggle.classList.remove("pulse-hint");
+    musicOn = !musicOn;
+    if(musicOn){ music.play().catch(()=>{}); musicToggle.textContent = "🎵"; }
+    else { music.pause(); musicToggle.textContent = "🔇"; }
+  });
+
+  /* ============ Counter ============ */
+  const cDays = document.getElementById("cDays");
+  const cHours = document.getElementById("cHours");
+  const cMins = document.getElementById("cMins");
+  const cSecs = document.getElementById("cSecs");
+  function updateCounter(){
+    const now = new Date();
+    let diff = Math.max(0, now - START_DATE) / 1000;
+    const days = Math.floor(diff/86400); diff -= days*86400;
+    const hours = Math.floor(diff/3600); diff -= hours*3600;
+    const mins = Math.floor(diff/60); diff -= mins*60;
+    const secs = Math.floor(diff);
+    cDays.textContent = days;
+    cHours.textContent = String(hours).padStart(2,'0');
+    cMins.textContent = String(mins).padStart(2,'0');
+    cSecs.textContent = String(secs).padStart(2,'0');
+  }
+  setInterval(updateCounter, 1000);
+  updateCounter();
+
+  /* ============ Three.js scene ============ */
+  const canvas = document.getElementById("galaxy");
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth/window.innerHeight, 0.1, 2000);
+  camera.position.set(0,0,60);
+
+  const galaxyGroup = new THREE.Group();
+  scene.add(galaxyGroup);
+
+  /* ---- background starfield (2000+) ---- */
+  const STAR_COUNT = 2400;
+  const starGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(STAR_COUNT*3);
+  const basePositions = new Float32Array(STAR_COUNT*3);
+  const colors = new Float32Array(STAR_COUNT*3);
+  const sizes = new Float32Array(STAR_COUNT);
+
+  const palette = [
+    new THREE.Color(0xffffff),
+    new THREE.Color(0xffd8ee),
+    new THREE.Color(0xd8c4ff),
+    new THREE.Color(0xfff3d0)
+  ];
+
+  for(let i=0;i<STAR_COUNT;i++){
+    const radius = 40 + Math.random()*140;
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos((Math.random()*2)-1);
+    const x = radius*Math.sin(phi)*Math.cos(theta);
+    const y = radius*Math.sin(phi)*Math.sin(theta);
+    const z = radius*Math.cos(phi);
+    positions[i*3] = x; positions[i*3+1] = y; positions[i*3+2] = z;
+    basePositions[i*3] = x; basePositions[i*3+1] = y; basePositions[i*3+2] = z;
+    const c = palette[Math.floor(Math.random()*palette.length)];
+    colors[i*3]=c.r; colors[i*3+1]=c.g; colors[i*3+2]=c.b;
+    sizes[i] = Math.random()*1.6 + 0.4;
+  }
+  starGeo.setAttribute("position", new THREE.BufferAttribute(positions,3));
+  starGeo.setAttribute("color", new THREE.BufferAttribute(colors,3));
+  starGeo.setAttribute("size", new THREE.BufferAttribute(sizes,1));
+
+  const starMat = new THREE.PointsMaterial({
+    size:1.1, vertexColors:true, transparent:true, opacity:0.9,
+    depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:true
+  });
+  const starPoints = new THREE.Points(starGeo, starMat);
+  galaxyGroup.add(starPoints);
+
+  /* ---- glow texture for golden stars ---- */
+  function makeGlowTexture(){
+    const size = 128;
+    const c = document.createElement("canvas"); c.width=c.height=size;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+    g.addColorStop(0,"rgba(255,224,140,1)");
+    g.addColorStop(0.35,"rgba(255,207,92,0.75)");
+    g.addColorStop(1,"rgba(255,207,92,0)");
+    ctx.fillStyle=g; ctx.fillRect(0,0,size,size);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowTex = makeGlowTexture();
+
+  /* ---- 20 golden interactive stars ---- */
+  const goldenGroup = new THREE.Group();
+  galaxyGroup.add(goldenGroup);
+  const goldenMeshes = [];
+  const collected = new Set();
+
+  const goldGeo = new THREE.SphereGeometry(0.55, 16, 16);
+  const goldMat = new THREE.MeshBasicMaterial({color:0xffe08c});
+
+  for(let i=0;i<20;i++){
+    const t = i/20*Math.PI*2 + Math.random()*0.3;
+    const r = 22 + (i%5)*3 + Math.random()*4;
+    const y = (Math.random()-0.5)*26;
+    const x = Math.cos(t)*r;
+    const z = Math.sin(t)*r;
+
+    const mesh = new THREE.Mesh(goldGeo, goldMat.clone());
+    mesh.position.set(x,y,z);
+    mesh.userData = {index:i, baseScale:1};
+
+    const spriteMat = new THREE.SpriteMaterial({map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending});
+    const glow = new THREE.Sprite(spriteMat);
+    glow.scale.set(5.5,5.5,1);
+    mesh.add(glow);
+
+    goldenGroup.add(mesh);
+    goldenMeshes.push(mesh);
+  }
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+  /* ---- central glowing sun ---- */
+  function makeSunTexture(){
+    const size = 256;
+    const c = document.createElement("canvas"); c.width=c.height=size;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+    g.addColorStop(0,"rgba(255,235,210,1)");
+    g.addColorStop(0.25,"rgba(255,175,215,0.9)");
+    g.addColorStop(0.55,"rgba(200,120,255,0.4)");
+    g.addColorStop(1,"rgba(200,120,255,0)");
+    ctx.fillStyle=g; ctx.fillRect(0,0,size,size);
+    return new THREE.CanvasTexture(c);
+  }
+  const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map:makeSunTexture(), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending
+  }));
+  sunSprite.scale.set(26,26,1);
+  scene.add(sunSprite);
+
+  const sunCore = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6,24,24),
+    new THREE.MeshBasicMaterial({color:0xfff3e0})
+  );
+  scene.add(sunCore);
+
+  /* ---- resize ---- */
+  window.addEventListener("resize", ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  /* ---- parallax via pointer ---- */
+  let pointerX=0, pointerY=0;
+  window.addEventListener("pointermove", e=>{
+    pointerX = (e.clientX/window.innerWidth - 0.5);
+    pointerY = (e.clientY/window.innerHeight - 0.5);
+  });
+
+  /* ---- raycasting click ---- */
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let inputLocked = false;
+
+  function onPick(clientX, clientY){
+    if(inputLocked) return;
+    pointer.x = (clientX/window.innerWidth)*2 - 1;
+    pointer.y = -(clientY/window.innerHeight)*2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(goldenMeshes, false);
+    if(hits.length){
+      const mesh = hits[0].object;
+      handleStarClick(mesh);
+    }
+  }
+  canvas.addEventListener("click", e=> onPick(e.clientX, e.clientY));
+  canvas.addEventListener("touchend", e=>{
+    if(e.changedTouches && e.changedTouches[0]){
+      onPick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }
+  }, {passive:true});
+
+  /* ============ Star collection / modal ============ */
+  const modalWrap = document.getElementById("modalWrap");
+  const modalNum = document.getElementById("modalNum");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalText = document.getElementById("modalText");
+  const modalClose = document.getElementById("modalClose");
+  const progressValue = document.getElementById("progressValue");
+  const progressBarFill = document.getElementById("progressBarFill");
+
+  function handleStarClick(mesh){
+    const idx = mesh.userData.index;
+    if(!collected.has(idx)){
+      collected.add(idx);
+      progressValue.textContent = collected.size;
+      progressBarFill.style.width = (collected.size/20*100) + "%";
+      gsap.to(mesh.scale, {x:1.6,y:1.6,z:1.6, duration:.35, yoyo:true, repeat:1, ease:"power1.out"});
+    }
+    const data = STAR_DATA[idx];
+    modalNum.textContent = `Estrella ${idx+1} de 20`;
+    modalTitle.textContent = data.t;
+    modalText.textContent = data.m;
+    modalWrap.classList.add("show");
+    inputLocked = true;
+
+    if(collected.size === 20){
+      setTimeout(()=>{ closeModal(); revealGarden(); }, 4200);
+    }
+  }
+  function closeModal(){
+    modalWrap.classList.remove("show");
+    inputLocked = false;
+  }
+  modalClose.addEventListener("click", closeModal);
+  modalWrap.addEventListener("click", e=>{ if(e.target===modalWrap) closeModal(); });
+
+  /* ============ Secret garden ============ */
+  const garden = document.getElementById("garden");
+  const gardenBtn = document.getElementById("gardenBtn");
+  let gardenBuilt = false;
+
+  function buildGardenDecor(){
+    if(gardenBuilt) return;
+    gardenBuilt = true;
+    const flowers = ["🌸","🌷","🌹","🌺","🌼"];
+    for(let i=0;i<26;i++){
+      const f = document.createElement("div");
+      f.className = "bloom";
+      f.textContent = flowers[i % flowers.length];
+      f.style.left = Math.random()*100 + "%";
+      f.style.animationDelay = (Math.random()*8) + "s";
+      f.style.animationDuration = (7+Math.random()*5) + "s";
+      garden.appendChild(f);
+    }
+    for(let i=0;i<40;i++){
+      const fly = document.createElement("div");
+      fly.className = "firefly";
+      fly.style.left = Math.random()*100 + "%";
+      fly.style.top = Math.random()*100 + "%";
+      fly.style.animationDelay = (Math.random()*6) + "s";
+      garden.appendChild(fly);
+    }
+    for(let i=0;i<8;i++){
+      const b = document.createElement("div");
+      b.className = "butterfly";
+      b.textContent = "🦋";
+      b.style.left = (10 + Math.random()*80) + "%";
+      b.style.bottom = (5 + Math.random()*30) + "%";
+      b.style.animationDelay = (Math.random()*10) + "s";
+      garden.appendChild(b);
+    }
+  }
+  function revealGarden(){
+    buildGardenDecor();
+    garden.classList.add("show");
+  }
+  gardenBtn.addEventListener("click", ()=>{
+    garden.classList.remove("show");
+    startFinale();
+  });
+
+  /* ============ Finale: heart formation ============ */
+  function generateHeartPoints(count){
+    const pts = [];
+    let tries = 0;
+    while(pts.length < count && tries < count*60){
+      tries++;
+      const x = (Math.random()*2.6)-1.3;
+      const y = (Math.random()*2.4)-1.1;
+      const val = Math.pow(x*x + y*y - 1, 3) - (x*x)*(y*y*y);
+      if(val <= 0){
+        pts.push(x, y);
+      }
+    }
+    while(pts.length < count*2){ pts.push(0,0); }
+    return pts;
+  }
+
+  const finaleText = document.getElementById("finaleText");
+  const finaleTitle = document.getElementById("finaleTitle");
+  const restartBtn = document.getElementById("restartBtn");
+  let finaleStarted = false;
+
+  function startFinale(){
+    if(finaleStarted) return;
+    finaleStarted = true;
+
+    const morphCount = Math.min(1400, STAR_COUNT);
+    const heart2D = generateHeartPoints(morphCount);
+    const scale = 15;
+
+    const targetPositions = new Float32Array(STAR_COUNT*3);
+    for(let i=0;i<STAR_COUNT;i++){
+      if(i < morphCount){
+        const hx = heart2D[i*2]*scale;
+        const hy = heart2D[i*2+1]*scale;
+        const hz = (Math.random()-0.5)*6;
+        targetPositions[i*3]=hx; targetPositions[i*3+1]=hy; targetPositions[i*3+2]=hz;
+      } else {
+        targetPositions[i*3]=basePositions[i*3]*1.6;
+        targetPositions[i*3+1]=basePositions[i*3+1]*1.6;
+        targetPositions[i*3+2]=basePositions[i*3+2]*1.6;
+      }
+    }
+
+    goldenMeshes.forEach(m=>{
+      gsap.to(m.scale, {x:0.001,y:0.001,z:0.001, duration:1.2, ease:"power2.in"});
+    });
+
+    const posAttr = starGeo.attributes.position;
+    const proxy = {t:0};
+    gsap.to(proxy, {
+      t:1, duration:3.4, ease:"power2.inOut",
+      onUpdate(){
+        for(let i=0;i<STAR_COUNT;i++){
+          posAttr.array[i*3]   = basePositions[i*3]   + (targetPositions[i*3]-basePositions[i*3])*proxy.t;
+          posAttr.array[i*3+1] = basePositions[i*3+1] + (targetPositions[i*3+1]-basePositions[i*3+1])*proxy.t;
+          posAttr.array[i*3+2] = basePositions[i*3+2] + (targetPositions[i*3+2]-basePositions[i*3+2])*proxy.t;
+        }
+        posAttr.needsUpdate = true;
+      },
+      onComplete(){
+        gsap.to(camera.position, {z:48, duration:1.6, ease:"power1.inOut"});
+        revealFinaleText();
+      }
+    });
+  }
+
+  function spawnFallingHearts(){
+    const container = document.getElementById("heartsFall");
+    const icons = ["💗","💖","💕","💘"];
+    for(let i=0;i<30;i++){
+      const h = document.createElement("div");
+      h.className = "fallheart";
+      h.textContent = icons[Math.floor(Math.random()*icons.length)];
+      h.style.left = Math.random()*100 + "%";
+      h.style.animationDuration = (6+Math.random()*6) + "s";
+      h.style.animationDelay = (Math.random()*8) + "s";
+      container.appendChild(h);
+    }
+  }
+
+  function revealFinaleText(){
+    spawnFallingHearts();
+    const full = "TE AMO MI BEBITA";
+    finaleTitle.innerHTML = full.split("").map(ch=>
+      `<span style="opacity:0;display:inline-block">${ch===" "?"&nbsp;":ch}</span>`
+    ).join("");
+    gsap.to(finaleText, {opacity:1, duration:0.8});
+    gsap.to(finaleTitle.querySelectorAll("span"), {
+      opacity:1, y:0, duration:0.05, stagger:0.06, delay:0.3,
+      ease:"power1.out"
+    });
+  }
+
+  restartBtn.addEventListener("click", ()=> window.location.reload());
+
+  /* ============ Render loop ============ */
+  let t0 = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t0 += 0.0022;
+    galaxyGroup.rotation.y = t0;
+    galaxyGroup.rotation.x = Math.sin(t0*0.4)*0.05;
+
+    const sunPulse = 26 + Math.sin(t0*20)*1.4;
+    sunSprite.scale.set(sunPulse, sunPulse, 1);
+
+    camera.position.x += (pointerX*10 - camera.position.x)*0.02;
+    camera.position.y += (-pointerY*8 - camera.position.y)*0.02;
+    camera.lookAt(0,0,0);
+
+    goldenMeshes.forEach((m,i)=>{
+      const pulse = 1 + Math.sin(t0*40 + i)*0.06;
+      if(!finaleStarted) m.scale.setScalar(collected.has(i) ? pulse*0.85 : pulse);
+    });
+
+    renderer.render(scene, camera);
+  }
+
+  function startExperience(){
+    animate();
+  }
+
+})();
+</script>
+</body>
+</html>
